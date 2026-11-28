@@ -30,15 +30,13 @@ class Shape:
   title: Shape
   summary: Abstract base class for class, annotation, and method syntax.
   ```
-  @[public, abstract]
-  fn area(self) -> i32:
+  fn area(self) -> public abstract :: i32:
     ```
     title: area
     summary: Abstract docstring-only method body.
     ```
 
-  @[public]
-  fn native_area(self) -> i32:
+  fn native_area(self) -> public :: i32:
     ```
     title: native_area
     summary: Placeholder method that mirrors an external native hook.
@@ -50,11 +48,9 @@ class BaseCounter:
   title: BaseCounter
   summary: Holds inherited fields and a protected method.
   ```
-  @[public, mutable]
-  value: int32 = 41
+  value: public var :: int32 = 41
 
-  @[protected]
-  fn read_seed(self) -> int32:
+  fn read_seed(self) -> protected :: int32:
     ```
     title: read_seed
     summary: Returns the inherited public field.
@@ -66,30 +62,25 @@ class Counter(BaseCounter):
   title: Counter
   summary: Extends BaseCounter with field modifiers and methods.
   ```
-  @[public, static, constant]
-  version: int32 = 3
+  version: public static const :: int32 = 3
 
-  @[private, mutable]
-  internal: int32 = 5
+  internal: private var :: int32 = 5
 
-  @[protected]
-  fn internal_total(self) -> int32:
+  fn internal_total(self) -> protected :: int32:
     ```
     title: internal_total
     summary: Combines private and inherited state.
     ```
     return self.internal + self.value
 
-  @[public]
-  fn get(self) -> int32:
+  fn get(self) -> public :: int32:
     ```
     title: get
     summary: Returns one field through instance field access.
     ```
     return self.value
 
-  @[public]
-  fn read_internal(self) -> int32:
+  fn read_internal(self) -> public :: int32:
     ```
     title: read_internal
     summary: Calls a protected instance method.
@@ -101,8 +92,7 @@ class Factory:
   title: Factory
   summary: Demonstrates static methods and explicit template calls.
   ```
-  @[public, static]
-  fn make_counter() -> Counter:
+  fn make_counter() -> public static :: Counter:
     ```
     title: make_counter
     summary: Constructs one class instance.
@@ -110,8 +100,7 @@ class Factory:
     return Counter()
 
   @<T: i32 | f64>
-  @[public, static]
-  fn identity(value: T) -> T:
+  fn identity(value: T) -> public static :: T:
     ```
     title: identity
     summary: Returns one generic value unchanged.
@@ -140,7 +129,7 @@ fn choose(flag: bool, when_true: i32, when_false: i32) -> i32:
   title: choose
   summary: Demonstrates if/else branches and logical operators.
   ```
-  if flag && true:
+  if flag and true:
     return when_true
   else:
     if flag or false:
@@ -162,15 +151,15 @@ fn dataframe_demo() -> i32:
   title: dataframe_demo
   summary: Exercises dataframe constructors and column access forms.
   ```
-  var rows: ScoreRows = dataframe({
+  rows: ScoreRows = dataframe({
     id: [1, 2, 3],
     score: [0.5, .75, 1.],
     active: [true, false, true],
   })
-  var score_column: ScoreSeries = rows.score
-  var id_column: series[i32] = rows["id"]
-  var row_count: i32 = cast(rows.nrows(), i32)
-  var col_count: i32 = cast(rows.ncols(), i32)
+  score_column: ScoreSeries = rows.score
+  id_column: series[i32] = rows["id"]
+  row_count: i32 = cast(rows.nrows(), i32)
+  col_count: i32 = cast(rows.ncols(), i32)
   print(type(score_column))
   print(type(id_column))
   return row_count + col_count
@@ -180,12 +169,12 @@ fn collection_demo() -> i32:
   title: collection_demo
   summary: Exercises list, tensor, subscript, and loop syntax.
   ```
-  var values: IdentifierList = range(0, 4)
+  values: IdentifierList = list(range(0, 4))
   values.append(4)
-  var first: i32 = values[0]
-  var grid: Grid = [[1, 2], [3, 4]]
-  var cell: i32 = grid[1, 0]
-  var total: i32 = first + cell
+  first: i32 = values[0]
+  grid: Grid = [[1, 2], [3, 4]]
+  cell: i32 = grid[1, 0]
+  total: i32 = first + cell
 
   for item in values:
     total = total + item
@@ -196,7 +185,7 @@ fn collection_demo() -> i32:
   for item in range(2, 8, 2):
     total = total + item
 
-  for var index: i32 = 0; index < 3; index + 1:
+  for index: i32 = 0; index < 3; index + 1:
     total = total + index
 
   while total < 100:
@@ -209,23 +198,23 @@ fn scalar_demo(value: Scalar) -> i32:
   title: scalar_demo
   summary: Exercises builtins, literals, unary operators, and comparisons.
   ```
-  var integer8: i8 = cast(7, i8)
-  var integer16: i16 = cast(11, i16)
-  var integer32: i32 = cast(integer8, i32)
-  var integer64: i64 = clock_ticks()
-  var float16_value: f16 = cast(2, f16)
-  var float32_value: f32 = 1.25
-  var float64_value: f64 = add_generic<f64>(1.5, 2.5)
-  var boolean_value: boolean = !(false) and true
-  var string_value: string = "line\\nwith\\ttabs and \"quotes\""
-  var char_value: char = 'A'
-  var created_at: datetime = datetime("2026-05-24T12:00:00")
-  var stamped_at: timestamp = timestamp("2026-05-24T12:00:00")
-  var today: date
-  var now: time
-  var counter: Counter = Factory.make_counter()
-  var generic_int: i32 = add_generic<i32>(3, 4)
-  var generic_float: f64 = Factory.identity<f64>(3.5)
+  integer8: i8 = cast(7, i8)
+  integer16: i16 = cast(11, i16)
+  integer32: i32 = cast(integer8, i32)
+  integer64: i64 = clock_ticks()
+  float16_value: f16 = cast(2, f16)
+  float32_value: f32 = 1.25
+  float64_value: f64 = add_generic<f64>(1.5, 2.5)
+  boolean_value: boolean = !(false) and true
+  string_value: string = "line\\nwith\\ttabs and \"quotes\""
+  char_value: char = 'A'
+  created_at: datetime = datetime("2026-05-24T12:00:00")
+  stamped_at: timestamp = timestamp("2026-05-24T12:00:00")
+  today: date
+  now: time
+  counter: Counter = Factory.make_counter()
+  generic_int: i32 = add_generic<i32>(3, 4)
+  generic_float: f64 = Factory.identity<f64>(3.5)
 
   assert isinstance(value, i32 | f64), "value should match Scalar"
   assert arithmetic.add2(1, 2) == plus(1, 2)
@@ -233,18 +222,18 @@ fn scalar_demo(value: Scalar) -> i32:
   assert twice(6) == 12
   assert maths.abs(0 - 9) >= 9
 
-  if boolean_value || false:
+  if boolean_value or false:
     print(string_value)
   else:
     print(type(char_value))
 
-  var integer64_as_i32: i32 = cast(integer64, i32)
-  var float16_as_i32: i32 = cast(float16_value, i32)
-  var float32_as_i32: i32 = cast(float32_value, i32)
-  var float64_as_i32: i32 = cast(float64_value, i32)
-  var generic_float_as_i32: i32 = cast(generic_float, i32)
-  var counter_value: i32 = counter.get()
-  var total: i32 = integer32
+  integer64_as_i32: i32 = cast(integer64, i32)
+  float16_as_i32: i32 = cast(float16_value, i32)
+  float32_as_i32: i32 = cast(float32_value, i32)
+  float64_as_i32: i32 = cast(float64_value, i32)
+  generic_float_as_i32: i32 = cast(generic_float, i32)
+  counter_value: i32 = counter.get()
+  total: i32 = integer32
   total = total + integer64_as_i32
   total = total + float16_as_i32
   total = total + float32_as_i32
@@ -259,9 +248,9 @@ fn main() -> none:
   title: main
   summary: Calls each syntax-demo helper.
   ```
-  var rows_total: i32 = dataframe_demo()
-  var collection_total: i32 = collection_demo()
-  var scalar_total: i32 = scalar_demo(1)
-  var chosen: i32 = choose(true, rows_total, collection_total)
+  rows_total: i32 = dataframe_demo()
+  collection_total: i32 = collection_demo()
+  scalar_total: i32 = scalar_demo(1)
+  chosen: i32 = choose(true, rows_total, collection_total)
   print(chosen + scalar_total)
   return none

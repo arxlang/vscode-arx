@@ -82,44 +82,13 @@ Use this guidance for any change inside this repository, especially changes to:
 
 ## Current Arx Syntax Surfaces To Highlight
 
-Keep syntax highlighting aligned with the vendored manifest. Current surfaces
-include:
-
-- Significant indentation with 2-space indentation units.
-- Keywords:
-  - `assert`, `class`, `const`, `else`, `extern`, `fn`, `for`, `if`, `import`,
-    `in`, `return`, `then`, `var`, `while`
-- Contextual/operator-related words:
-  - `as`, `from`, `type`, `binary`, `unary`, `operator`
-- Literal keywords:
-  - `true`, `false`, `none`
-- Comments:
-  - `#` line comments
-- Strings and characters:
-  - double-quoted strings
-  - single-quoted character literals
-  - supported escapes: `\\`, `\n`, `\r`, `\t`, `\"`, `\'`
-- Docstrings:
-  - Douki/YAML content delimited by triple backticks
-- Numbers:
-  - decimal integers and decimal floats
-  - leading/trailing dot floats are supported
-  - numeric underscores and exponents are not currently specified
-- Operators:
-  - single-char: `=`, `<`, `>`, `+`, `-`, `*`, `/`, `.`, `:`, `,`, `;`, `@`,
-    `|`, `!`, parentheses, brackets, and braces
-  - multi-char: `==`, `!=`, `<=`, `>=`, `->`, `&&`, `||`, `++`, `--`
-  - word operators: `and`, `or`
-- Structural forms:
-  - annotations: `@[public, static]`
-  - template parameter blocks: `@<T: type>`
-  - explicit template calls with angle brackets
-  - grouped imports and relative imports
-  - type aliases: `type Name = type`
-  - dataframe and series type forms
-  - dataframe constructor and column access forms
-
-If the manifest changes, update this section and the generated grammar together.
+The vendored manifest supplies keywords, numeric literal forms, operators,
+builtin names, modifiers, and delimiters. Key distinctions for highlighting
+include `&` and `&&` for borrows, `and`, `or`, and `not` as word
+operators, `|` for type unions, and `::` for inline modifier groups.
+Class annotations and function templates use `@[...]` and `@<...>`.
+`weak`, `copy`, `downgrade`, and `upgrade` are names imported from
+`stdlib.memory`. See `examples/ownership.x` for their use.
 
 ## Tooling And Commands
 

@@ -125,6 +125,7 @@ function validateManifest(spec) {
     "operators.multi_char",
     "operators.word_operators",
     "operators.assignment",
+    "operators.borrow",
     "operators.comparison",
     "operators.arithmetic",
     "operators.logical",
@@ -132,6 +133,7 @@ function validateManifest(spec) {
     "operators.punctuation",
     "structural_forms.annotations.modifiers",
     "builtins.types",
+    "builtins.classes",
     "builtins.functions",
     "brackets"
   ].forEach((path) => requireArray(spec, path));
@@ -140,6 +142,7 @@ function validateManifest(spec) {
     "comments.line.enabled",
     "strings.supported",
     "docstrings.supported",
+    "numbers.exponent.allowed",
     "whitespace.indentation_significant"
   ].forEach((path) => requireBoolean(spec, path));
 
@@ -155,6 +158,30 @@ function validateManifest(spec) {
     "structural_forms.annotations",
     "builtins"
   ].forEach((path) => requireObject(spec, path));
+
+  [
+    "structural_forms.declarations.variable",
+    "structural_forms.declarations.function",
+    "structural_forms.declarations.extern",
+    "structural_forms.declarations.parameter",
+    "structural_forms.declarations.modifier_separator",
+    "structural_forms.declarations.parameter_binding_default"
+  ].forEach((path) => requireString(spec, path));
+
+  [
+    "structural_forms.declarations.function_modifiers",
+    "structural_forms.declarations.method_modifiers",
+    "structural_forms.declarations.binding_modifiers",
+    "structural_forms.declarations.member_modifiers"
+  ].forEach((path) => requireArray(spec, path));
+
+  if (spec.numbers.exponent.allowed) {
+    requireArray(spec, "numbers.exponent.forms");
+    requireArray(spec, "numbers.exponent.optional_sign");
+    if (spec.numbers.exponent.digits_required !== true) {
+      manifestError("exponents must require digits");
+    }
+  }
 
   if (spec.language !== "arx") {
     manifestError("language must be arx");
@@ -173,8 +200,38 @@ function builtinFunctions(spec) {
   return spec.builtins.functions;
 }
 
-function declarationModifiers(spec) {
+function builtinClasses(spec) {
+  return spec.builtins.classes;
+}
+
+function annotationModifiers(spec) {
   return spec.structural_forms.annotations.modifiers;
+}
+
+function variableDeclarationPattern(identifierPattern) {
+  return {
+    name: "meta.variable.declaration.arx",
+    match: String.raw`^[ \t]*(${identifierPattern})[ \t]*(:)(?!:)`,
+    captures: {
+      1: { name: "variable.other.definition.arx" },
+      2: { name: "punctuation.separator.arx" }
+    }
+  };
+}
+
+function declarationModifierPattern(spec) {
+  const declarations = spec.structural_forms.declarations;
+  const modifiers = alternationRegex([
+    ...declarations.binding_modifiers,
+    ...declarations.member_modifiers,
+    ...declarations.function_modifiers,
+    ...declarations.method_modifiers
+  ]);
+  const separator = escapeRegex(declarations.modifier_separator);
+  return {
+    name: "storage.modifier.arx",
+    match: String.raw`\b${modifiers}\b(?=(?:[ \t]+${modifiers}\b)*[ \t]*${separator})`
+  };
 }
 
 function lineCommentDelimiters(spec) {
@@ -287,7 +344,10 @@ function commentPatterns(spec) {
 
 function operatorPatterns(spec) {
   const operators = spec.operators;
-  const multiCharOperators = operators.multi_char;
+  const multiCharOperators = operators.multi_char.filter(
+    (item) =>
+      !operators.borrow.includes(item) && !operators.punctuation.includes(item)
+  );
   const wordOperators = operators.word_operators;
   const symbolicOperators = unique([
     ...operators.assignment,
@@ -298,6 +358,10 @@ function operatorPatterns(spec) {
   ]).filter((item) => item.length === 1);
 
   return [
+    {
+      name: "keyword.operator.borrow.arx",
+      match: alternationRegex(operators.borrow)
+    },
     {
       name: "keyword.operator.arx",
       match: alternationRegex(multiCharOperators)
@@ -313,13 +377,42 @@ function operatorPatterns(spec) {
   ];
 }
 
+function numberPatterns(spec) {
+  const exponent = spec.numbers.exponent;
+  const suffix = exponent.allowed
+    ? String.raw`${alternationRegex(exponent.forms)}(?:${charClassRegex(exponent.optional_sign)})?\d+`
+    : "(?!)";
+  return [
+    {
+      name: "constant.numeric.float.decimal.arx",
+      match: String.raw`\b\d+\.\d+(?:${suffix})?\b`
+    },
+    {
+      name: "constant.numeric.float.decimal.arx",
+      match: String.raw`(?<![\w.])\.\d+(?:${suffix})?\b`
+    },
+    {
+      name: "constant.numeric.float.decimal.arx",
+      match: String.raw`\b\d+\.(?!\.)(?:${suffix}\b)?`
+    },
+    {
+      name: "constant.numeric.float.decimal.arx",
+      match: String.raw`\b\d+${suffix}\b`
+    },
+    {
+      name: "constant.numeric.integer.decimal.arx",
+      match: String.raw`\b\d+\b`
+    }
+  ];
+}
+
 function punctuationPatterns(spec) {
   const punctuation = spec.operators.punctuation;
 
   return [
     {
       name: "punctuation.separator.arx",
-      match: charClassRegex(punctuation.filter((item) => item !== "@"))
+      match: alternationRegex(punctuation.filter((item) => item !== "@"))
     },
     {
       name: "punctuation.definition.annotation.begin.arx",
@@ -345,7 +438,8 @@ function buildGrammar(spec) {
   const wordOperators = spec.operators.word_operators;
   const builtinTypeWords = builtinTypes(spec);
   const builtinFunctionWords = builtinFunctions(spec);
-  const declarationModifierWords = declarationModifiers(spec);
+  const builtinClassWords = builtinClasses(spec);
+  const annotationModifierWords = annotationModifiers(spec);
   const identifierPattern = spec.identifiers.pattern;
   const functionCallLookahead = "(?=\\s*(?:<[^>\\n]+>\\s*)?\\()";
   const nonFunctionWords = [
@@ -353,7 +447,8 @@ function buildGrammar(spec) {
     ...contextualKeywords,
     ...literals,
     ...wordOperators,
-    ...builtinTypeWords
+    ...builtinTypeWords,
+    ...builtinClassWords
   ];
 
   const grammar = {
@@ -426,7 +521,7 @@ function buildGrammar(spec) {
         patterns: [
           {
             name: "storage.modifier.arx",
-            match: wordRegex(declarationModifierWords)
+            match: wordRegex(annotationModifierWords)
           }
         ]
       },
@@ -464,14 +559,8 @@ function buildGrammar(spec) {
               2: { name: "entity.name.type.alias.arx" }
             }
           },
-          {
-            name: "meta.variable.declaration.arx",
-            match: `\\b(const|var)\\s+(${identifierPattern})\\b`,
-            captures: {
-              1: { name: "keyword.control.arx" },
-              2: { name: "variable.other.definition.arx" }
-            }
-          }
+          variableDeclarationPattern(identifierPattern),
+          declarationModifierPattern(spec)
         ]
       },
       keywords: {
@@ -497,30 +586,17 @@ function buildGrammar(spec) {
       types: {
         patterns: [
           {
+            name: "support.class.builtin.arx",
+            match: wordRegex(builtinClassWords)
+          },
+          {
             name: "support.type.builtin.arx",
             match: wordRegex(builtinTypeWords)
           }
         ]
       },
       numbers: {
-        patterns: [
-          {
-            name: "constant.numeric.float.decimal.arx",
-            match: "\\b\\d+\\.\\d+\\b"
-          },
-          {
-            name: "constant.numeric.float.decimal.arx",
-            match: "(?<![\\w.])\\.\\d+\\b"
-          },
-          {
-            name: "constant.numeric.float.decimal.arx",
-            match: "\\b\\d+\\.(?!\\.)"
-          },
-          {
-            name: "constant.numeric.integer.decimal.arx",
-            match: "\\b\\d+\\b"
-          }
-        ]
+        patterns: numberPatterns(spec)
       },
       operators: {
         patterns: operatorPatterns(spec)
