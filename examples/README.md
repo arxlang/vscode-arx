@@ -5,8 +5,8 @@ Extension Development Host. They are intentionally small, dummy examples that
 try to place the current Arx syntax surfaces next to each other so highlighting
 regressions are easy to spot.
 
-- `syntax-tour.x` covers compiler-backed language forms copied from the current
-  Arx tests and syntax manifest.
+- `ownership.x` exercises borrow operators, class copy hooks, and weak handles.
+- `syntax-tour.x` shows a wider range of syntax, including mock externs.
 - `support/arithmetic.x` and `support/stats.arx` provide import targets and also
   exercise relative imports plus the `.arx` file extension.
 - `highlight-only.arx` is a lexical/highlighting scratchpad for manifest tokens
