@@ -87,10 +87,11 @@ include:
 
 - Significant indentation with 2-space indentation units.
 - Keywords:
-  - `assert`, `class`, `const`, `else`, `extern`, `fn`, `for`, `if`, `import`,
-    `in`, `return`, `then`, `var`, `while`
+  - `assert`, `break`, `class`, `const`, `continue`, `elif`, `else`, `except`,
+    `extern`, `finally`, `fn`, `for`, `if`, `import`, `in`, `raise`, `return`,
+    `then`, `try`, `var`, `while`, `with`
 - Contextual/operator-related words:
-  - `as`, `from`, `type`, `binary`, `unary`, `operator`
+  - `as`, `auto`, `from`, `type`, `binary`, `unary`, `operator`
 - Literal keywords:
   - `true`, `false`, `none`
 - Comments:
@@ -104,14 +105,15 @@ include:
 - Numbers:
   - decimal integers and decimal floats
   - leading/trailing dot floats are supported
-  - numeric underscores and exponents are not currently specified
+  - the manifest allows decimal exponents and disallows numeric underscores
 - Operators:
-  - single-char: `=`, `<`, `>`, `+`, `-`, `*`, `/`, `.`, `:`, `,`, `;`, `@`,
-    `|`, `!`, parentheses, brackets, and braces
-  - multi-char: `==`, `!=`, `<=`, `>=`, `->`, `&&`, `||`, `++`, `--`
-  - word operators: `and`, `or`
+  - single-char: `=`, `<`, `>`, `+`, `-`, `*`, `/`, `%`, `.`, `:`, `,`, `;`,
+    `@`, `|`, `&`, `^`, `!`, parentheses, brackets, and braces
+  - multi-char: `::`, `==`, `!=`, `<=`, `>=`, `->`, `&&`, `++`, `--`,
+    `+=`, `-=`, `*=`, `/=`, `%=`
+  - word operators: `and`, `or`, `not`
 - Structural forms:
-  - annotations: `@[public, static]`
+  - class annotations: `@[public, abstract]`
   - template parameter blocks: `@<T: type>`
   - explicit template calls with angle brackets
   - grouped imports and relative imports

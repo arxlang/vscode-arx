@@ -127,6 +127,7 @@ function validateManifest(spec) {
     "operators.assignment",
     "operators.comparison",
     "operators.arithmetic",
+    "operators.bitwise",
     "operators.logical",
     "operators.type_union",
     "operators.punctuation",
@@ -293,6 +294,7 @@ function operatorPatterns(spec) {
     ...operators.assignment,
     ...operators.comparison,
     ...operators.arithmetic,
+    ...operators.bitwise,
     ...operators.logical,
     ...operators.type_union
   ]).filter((item) => item.length === 1);
