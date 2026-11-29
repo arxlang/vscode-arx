@@ -14,7 +14,7 @@ Highlight-only VS Code extension for the **Arx** programming language.
   - functions, extern declarations, classes, type aliases, imports, assertions,
     loops, variables, and constants
   - annotations (`@[...]`) and template parameter blocks (`@<...>`)
-  - current symbolic and word operators
+  - symbolic and word operators, including bitwise XOR (`^`)
 - Basic language configuration:
   - line comments (`#`) with a slightly lighter Arx-specific comment-text scope
   - brackets (`()`, `{}`, `[]`)
